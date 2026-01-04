@@ -161,19 +161,27 @@ const Visits = ({ user, onLogout }) => {
 
   // Embedded Order Helpers
   const addOrderProduct = () => {
-    const newProducts = [...formData.embedded_order.products, { product_id: '', quantity: 1, price: 0 }];
-    updateEmbeddedOrder('products', newProducts);
-    calculateOrderTotal(newProducts);
+    const currentProducts = formData.embedded_order?.products || [];
+    const newProducts = [...currentProducts, { product_id: '', quantity: 1, price: 0 }];
+    setFormData(prev => ({
+      ...prev,
+      embedded_order: {
+        ...prev.embedded_order,
+        products: newProducts
+      }
+    }));
   };
 
   const removeOrderProduct = (index) => {
-    const newProducts = formData.embedded_order.products.filter((_, i) => i !== index);
+    const currentProducts = formData.embedded_order?.products || [];
+    const newProducts = currentProducts.filter((_, i) => i !== index);
     updateEmbeddedOrder('products', newProducts);
     calculateOrderTotal(newProducts);
   };
 
   const updateOrderProduct = (index, field, value) => {
-    const newProducts = formData.embedded_order.products.map((item, i) => {
+    const currentProducts = formData.embedded_order?.products || [];
+    const newProducts = currentProducts.map((item, i) => {
       if (i !== index) return item;
       const updated = { ...item, [field]: value };
       // Auto-fill price when product selected
@@ -663,13 +671,13 @@ const Visits = ({ user, onLogout }) => {
                           </Button>
                         </div>
 
-                        {formData.embedded_order.products.length === 0 && (
+                        {(!formData.embedded_order?.products || formData.embedded_order.products.length === 0) && (
                           <p className="text-xs text-slate-500 italic text-center py-3 bg-white/50 rounded">
                             لم يتم إضافة منتجات بعد
                           </p>
                         )}
 
-                        {formData.embedded_order.products.map((item, idx) => (
+                        {(formData.embedded_order?.products || []).map((item, idx) => (
                           <div key={idx} className="flex gap-2 mb-2 items-center bg-white/70 p-2 rounded-lg">
                             <Select
                               value={item.product_id}
@@ -709,7 +717,7 @@ const Visits = ({ user, onLogout }) => {
                           </div>
                         ))}
 
-                        {formData.embedded_order.products.length > 0 && (
+                        {(formData.embedded_order?.products?.length || 0) > 0 && (
                           <>
                             <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
                               {/* Payment Method for regular orders */}
@@ -753,7 +761,7 @@ const Visits = ({ user, onLogout }) => {
                               <div className="flex justify-between items-center p-3 bg-white rounded-lg">
                                 <span className="font-semibold">الإجمالي:</span>
                                 <span className="text-xl font-bold text-primary">
-                                  {formData.embedded_order.products.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)} ج.م
+                                  {(formData.embedded_order?.products || []).reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)} ج.م
                                 </span>
                               </div>
                             </div>
