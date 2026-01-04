@@ -869,8 +869,12 @@ const Visits = ({ user, onLogout }) => {
                   <p className="font-medium text-slate-800 mt-1">{selectedVisit.visit_result?.replace('_', ' ')}</p>
                 </div>
                 <div>
-                  <Label className="text-xs text-slate-500 uppercase">Attendees</Label>
-                  <p className="font-medium text-slate-800 mt-1">{selectedVisit.attendees || 'None logged'}</p>
+                  <Label className="text-xs text-slate-500 uppercase">الحاضرون</Label>
+                  <p className="font-medium text-slate-800 mt-1">
+                    {Array.isArray(selectedVisit.attendees) && selectedVisit.attendees.length > 0
+                      ? selectedVisit.attendees.map(a => a.name || a).join(', ')
+                      : (typeof selectedVisit.attendees === 'string' ? selectedVisit.attendees : 'لم يتم تسجيل حاضرين')}
+                  </p>
                 </div>
                 <div>
                   <Label className="text-xs text-slate-500 uppercase">Rating</Label>

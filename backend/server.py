@@ -2125,14 +2125,14 @@ async def get_products(
     """Get products with pagination."""
     query = {"is_active": True}
     
-    if current_user["role"] == UserRole.SUPER_ADMIN.value:
-        if line_id:
-            query["line_id"] = line_id
-    else:
+    # Allow filtering by line_id if provided
+    if line_id:
+        query["line_id"] = line_id
+    elif current_user["role"] not in [UserRole.SUPER_ADMIN.value, UserRole.GM.value, UserRole.MANAGER.value, UserRole.ACCOUNTANT.value]:
+        # For medical_rep, filter by their line if they have one
         if current_user.get("line_id"):
             query["line_id"] = current_user["line_id"]
-        else:
-            return {"items": [], "total": 0, "skip": skip, "limit": limit}
+    # For admins, managers, accountants - show all products
     
     total = await db.products.count_documents(query)
     limit = min(limit, 100)
@@ -7840,12 +7840,16 @@ async def users_autocomplete(
     q: str = "",
     current_user: dict = Depends(get_current_user)
 ):
-    """Search users by name for autocomplete. Returns matching users."""
-    query = {"is_deleted": {"$ne": True}}
+    """Search users by name or username for autocomplete. Returns matching users."""
+    query = {"is_deleted": {"$ne": True}, "is_active": True}
     if q:
-        query["full_name"] = {"$regex": q, "$options": "i"}
+        # Search by username, full_name, or partial name
+        query["$or"] = [
+            {"full_name": {"$regex": q, "$options": "i"}},
+            {"username": {"$regex": q, "$options": "i"}}
+        ]
     
-    users = await db.users.find(query).limit(20).to_list(20)
+    users = await db.users.find(query, {"_id": 0}).limit(20).to_list(20)
     return [
         {
             "id": u["id"],
