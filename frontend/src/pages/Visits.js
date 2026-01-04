@@ -649,6 +649,7 @@ const Visits = ({ user, onLogout }) => {
                         ? 'bg-purple-50 border-purple-200'
                         : 'bg-green-50 border-green-200'
                         }`}>
+                        {/* Header */}
                         <div className="flex items-center justify-between mb-4">
                           <div className="flex items-center gap-2">
                             {formData.visit_reason === 'product_demo' ? (
@@ -671,20 +672,28 @@ const Visits = ({ user, onLogout }) => {
                           </Button>
                         </div>
 
+                        {/* Demo Order Info */}
+                        {formData.visit_reason === 'product_demo' && (
+                          <div className="mb-3 p-2 bg-purple-100 rounded text-xs text-purple-700">
+                            ℹ️ طلبات العينات: بحد أقصى 6 منتجات، كمية 1 لكل منتج، مجاناً
+                          </div>
+                        )}
+
+                        {/* Products List */}
                         {(!formData.embedded_order?.products || formData.embedded_order.products.length === 0) && (
                           <p className="text-xs text-slate-500 italic text-center py-3 bg-white/50 rounded">
-                            لم يتم إضافة منتجات بعد
+                            لم يتم إضافة منتجات بعد - اضغط "إضافة منتج" للبدء
                           </p>
                         )}
 
                         {(formData.embedded_order?.products || []).map((item, idx) => (
-                          <div key={idx} className="flex gap-2 mb-2 items-center bg-white/70 p-2 rounded-lg">
+                          <div key={idx} className="flex gap-2 mb-2 items-center bg-white/80 p-2 rounded-lg shadow-sm">
                             <Select
-                              value={item.product_id}
+                              value={item.product_id || ''}
                               onValueChange={(value) => updateOrderProduct(idx, 'product_id', value)}
                             >
-                              <SelectTrigger className="flex-1 bg-white">
-                                <SelectValue placeholder="المنتج" />
+                              <SelectTrigger className="flex-1 bg-white min-w-[140px]">
+                                <SelectValue placeholder="اختر المنتج..." />
                               </SelectTrigger>
                               <SelectContent>
                                 {products.map((product) => (
@@ -697,75 +706,238 @@ const Visits = ({ user, onLogout }) => {
                             <Input
                               type="number"
                               min="1"
+                              max={formData.visit_reason === 'product_demo' ? 1 : 999}
                               value={item.quantity}
                               onChange={(e) => updateOrderProduct(idx, 'quantity', parseInt(e.target.value) || 1)}
-                              className="w-20 bg-white"
-                              placeholder="الكمية"
+                              className="w-16 bg-white text-center"
+                              placeholder="كمية"
                             />
-                            <span className="text-sm font-medium w-24 text-left">
-                              {(item.price * item.quantity).toFixed(2)} ج.م
+                            <span className="text-sm font-semibold min-w-[70px] text-right text-slate-700">
+                              {((item.price || 0) * (item.quantity || 0)).toFixed(0)} ج.م
                             </span>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
                               onClick={() => removeOrderProduct(idx)}
-                              className="h-8 w-8 text-red-500 hover:bg-red-50"
+                              className="h-8 w-8 text-red-500 hover:bg-red-50 flex-shrink-0"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
                         ))}
 
+                        {/* Order Details - Only show when products exist */}
                         {(formData.embedded_order?.products?.length || 0) > 0 && (
-                          <>
-                            <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
-                              {/* Payment Method for regular orders */}
-                              {formData.visit_reason === 'place_order' && (
-                                <div className="grid grid-cols-2 gap-3">
+                          <div className="mt-4 pt-4 border-t border-slate-200/50 space-y-3">
+
+                            {/* Regular Order - Payment & Discount Options */}
+                            {formData.visit_reason === 'place_order' && (
+                              <>
+                                {/* Payment Status */}
+                                <div className="grid grid-cols-2 gap-2">
                                   <div>
-                                    <Label className="text-xs">طريقة الدفع</Label>
+                                    <Label className="text-xs font-medium text-slate-600">حالة الدفع</Label>
                                     <Select
-                                      value={formData.embedded_order.payment_method}
-                                      onValueChange={(v) => updateEmbeddedOrder('payment_method', v)}
+                                      value={formData.embedded_order?.payment_status || 'unpaid'}
+                                      onValueChange={(v) => updateEmbeddedOrder('payment_status', v)}
                                     >
-                                      <SelectTrigger className="bg-white">
+                                      <SelectTrigger className="bg-white h-9 text-sm">
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="cash">نقدي</SelectItem>
-                                        <SelectItem value="credit">آجل</SelectItem>
-                                        <SelectItem value="bank">تحويل بنكي</SelectItem>
-                                        <SelectItem value="installment">تقسيط</SelectItem>
+                                        <SelectItem value="full">💰 مدفوع بالكامل</SelectItem>
+                                        <SelectItem value="partial">📊 دفع جزئي</SelectItem>
+                                        <SelectItem value="unpaid">⏳ آجل (غير مدفوع)</SelectItem>
                                       </SelectContent>
                                     </Select>
                                   </div>
+
+                                  {/* Payment Method - Only for full/partial */}
+                                  {(formData.embedded_order?.payment_status === 'full' || formData.embedded_order?.payment_status === 'partial') && (
+                                    <div>
+                                      <Label className="text-xs font-medium text-slate-600">طريقة الدفع</Label>
+                                      <Select
+                                        value={formData.embedded_order?.payment_method || ''}
+                                        onValueChange={(v) => updateEmbeddedOrder('payment_method', v)}
+                                      >
+                                        <SelectTrigger className="bg-white h-9 text-sm">
+                                          <SelectValue placeholder="اختر..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          <SelectItem value="cash">💵 كاش</SelectItem>
+                                          <SelectItem value="bank_transfer">🏦 تحويل بنكي</SelectItem>
+                                          <SelectItem value="e_wallet">📱 محفظة الكترونية</SelectItem>
+                                          <SelectItem value="instapay">⚡ انستاباي</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Partial Payment - Amount Paid */}
+                                {formData.embedded_order?.payment_status === 'partial' && (
                                   <div>
-                                    <Label className="text-xs">خصم (%)</Label>
+                                    <Label className="text-xs font-medium text-slate-600">المبلغ المدفوع</Label>
                                     <Input
                                       type="number"
                                       min="0"
-                                      max="100"
-                                      value={formData.embedded_order.discount_value}
-                                      onChange={(e) => {
-                                        updateEmbeddedOrder('discount_value', parseFloat(e.target.value) || 0);
-                                        setTimeout(() => calculateOrderTotal(formData.embedded_order.products), 0);
-                                      }}
-                                      className="bg-white"
+                                      value={formData.embedded_order?.amount_paid || ''}
+                                      onChange={(e) => updateEmbeddedOrder('amount_paid', parseFloat(e.target.value) || 0)}
+                                      className="bg-white h-9"
+                                      placeholder="أدخل المبلغ المدفوع..."
                                     />
                                   </div>
-                                </div>
-                              )}
+                                )}
 
-                              {/* Total */}
-                              <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                                <span className="font-semibold">الإجمالي:</span>
-                                <span className="text-xl font-bold text-primary">
-                                  {(formData.embedded_order?.products || []).reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2)} ج.م
-                                </span>
+                                {/* Credit/Installment Options */}
+                                {(formData.embedded_order?.payment_status === 'unpaid' || formData.embedded_order?.payment_status === 'partial') && (
+                                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2">
+                                    <Label className="text-xs font-semibold text-amber-700">📅 جدولة الأقساط</Label>
+                                    <div className="grid grid-cols-2 gap-2">
+                                      <div>
+                                        <Label className="text-[10px] text-slate-500">نوع الجدولة</Label>
+                                        <Select
+                                          value={formData.embedded_order?.schedule_type || 'monthly'}
+                                          onValueChange={(v) => updateEmbeddedOrder('schedule_type', v)}
+                                        >
+                                          <SelectTrigger className="bg-white h-8 text-xs">
+                                            <SelectValue />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            <SelectItem value="monthly">شهري</SelectItem>
+                                            <SelectItem value="weekly">أسبوعي</SelectItem>
+                                            <SelectItem value="regular">كل X يوم</SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                      </div>
+                                      <div>
+                                        <Label className="text-[10px] text-slate-500">عدد الأقساط</Label>
+                                        <Input
+                                          type="number"
+                                          min="1"
+                                          max="24"
+                                          value={formData.embedded_order?.installments_count || 3}
+                                          onChange={(e) => updateEmbeddedOrder('installments_count', parseInt(e.target.value) || 3)}
+                                          className="bg-white h-8 text-xs"
+                                        />
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <Label className="text-[10px] text-slate-500">تاريخ أول قسط</Label>
+                                      <Input
+                                        type="date"
+                                        value={formData.embedded_order?.first_due_date || ''}
+                                        onChange={(e) => updateEmbeddedOrder('first_due_date', e.target.value)}
+                                        className="bg-white h-8 text-xs"
+                                      />
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Discount Section */}
+                                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                  <Label className="text-xs font-semibold text-blue-700 block mb-2">🏷️ الخصم</Label>
+                                  <div className="grid grid-cols-3 gap-2">
+                                    <div>
+                                      <Label className="text-[10px] text-slate-500">نوع الخصم</Label>
+                                      <Select
+                                        value={formData.embedded_order?.discount_type || ''}
+                                        onValueChange={(v) => updateEmbeddedOrder('discount_type', v)}
+                                      >
+                                        <SelectTrigger className="bg-white h-8 text-xs">
+                                          <SelectValue placeholder="بدون" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          <SelectItem value="">بدون خصم</SelectItem>
+                                          <SelectItem value="percentage">نسبة %</SelectItem>
+                                          <SelectItem value="fixed">مبلغ ثابت</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                    {formData.embedded_order?.discount_type && (
+                                      <>
+                                        <div>
+                                          <Label className="text-[10px] text-slate-500">
+                                            {formData.embedded_order.discount_type === 'percentage' ? 'النسبة %' : 'المبلغ'}
+                                          </Label>
+                                          <Input
+                                            type="number"
+                                            min="0"
+                                            max={formData.embedded_order.discount_type === 'percentage' ? 100 : undefined}
+                                            value={formData.embedded_order?.discount_value || ''}
+                                            onChange={(e) => updateEmbeddedOrder('discount_value', parseFloat(e.target.value) || 0)}
+                                            className="bg-white h-8 text-xs"
+                                            placeholder={formData.embedded_order.discount_type === 'percentage' ? '0-100' : '0'}
+                                          />
+                                        </div>
+                                        <div>
+                                          <Label className="text-[10px] text-slate-500">سبب الخصم</Label>
+                                          <Input
+                                            type="text"
+                                            value={formData.embedded_order?.discount_reason || ''}
+                                            onChange={(e) => updateEmbeddedOrder('discount_reason', e.target.value)}
+                                            className="bg-white h-8 text-xs"
+                                            placeholder="اختياري"
+                                          />
+                                        </div>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </>
+                            )}
+
+                            {/* Order Summary */}
+                            <div className="p-3 bg-white rounded-lg shadow-sm border">
+                              <div className="space-y-1 text-sm">
+                                <div className="flex justify-between text-slate-600">
+                                  <span>المجموع الفرعي:</span>
+                                  <span>{(formData.embedded_order?.products || []).reduce((sum, item) => sum + ((item.price || 0) * (item.quantity || 0)), 0).toFixed(2)} ج.م</span>
+                                </div>
+                                {formData.visit_reason === 'place_order' && formData.embedded_order?.discount_type && formData.embedded_order?.discount_value > 0 && (
+                                  <div className="flex justify-between text-red-500">
+                                    <span>الخصم ({formData.embedded_order.discount_type === 'percentage' ? `${formData.embedded_order.discount_value}%` : 'ثابت'}):</span>
+                                    <span>- {(() => {
+                                      const subtotal = (formData.embedded_order?.products || []).reduce((sum, item) => sum + ((item.price || 0) * (item.quantity || 0)), 0);
+                                      if (formData.embedded_order.discount_type === 'percentage') {
+                                        return (subtotal * formData.embedded_order.discount_value / 100).toFixed(2);
+                                      }
+                                      return formData.embedded_order.discount_value.toFixed(2);
+                                    })()} ج.م</span>
+                                  </div>
+                                )}
+                                <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                                  <span>الإجمالي:</span>
+                                  <span className={formData.visit_reason === 'product_demo' ? 'text-purple-600' : 'text-green-600'}>
+                                    {formData.visit_reason === 'product_demo' ? 'مجاناً' : (() => {
+                                      const subtotal = (formData.embedded_order?.products || []).reduce((sum, item) => sum + ((item.price || 0) * (item.quantity || 0)), 0);
+                                      let discount = 0;
+                                      if (formData.embedded_order?.discount_type && formData.embedded_order?.discount_value) {
+                                        if (formData.embedded_order.discount_type === 'percentage') {
+                                          discount = subtotal * formData.embedded_order.discount_value / 100;
+                                        } else {
+                                          discount = formData.embedded_order.discount_value;
+                                        }
+                                      }
+                                      return `${Math.max(0, subtotal - discount).toFixed(2)} ج.م`;
+                                    })()}
+                                  </span>
+                                </div>
                               </div>
                             </div>
-                          </>
+
+                            {/* Order Notes */}
+                            <div>
+                              <Label className="text-xs font-medium text-slate-600">ملاحظات الطلب</Label>
+                              <Textarea
+                                value={formData.embedded_order?.order_notes || ''}
+                                onChange={(e) => updateEmbeddedOrder('order_notes', e.target.value)}
+                                className="bg-white h-16 text-sm resize-none"
+                                placeholder="ملاحظات إضافية على الطلب..."
+                              />
+                            </div>
+                          </div>
                         )}
                       </div>
                     )}
