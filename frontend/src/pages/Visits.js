@@ -43,12 +43,22 @@ const Visits = ({ user, onLogout }) => {
     embedded_order: {
       enabled: false,
       order_type: '', // 'demo' or 'regular'
-      products: [],   // [{product_id, quantity, price, discount}]
+      products: [],   // [{product_id, quantity, price}]
       total_amount: 0,
-      discount_type: 'percentage',
+      // Payment fields
+      payment_status: 'unpaid', // 'full', 'partial', 'unpaid'
+      payment_method: '',
+      amount_paid: 0,
+      // Discount fields
+      discount_type: '',
       discount_value: 0,
-      payment_method: 'cash',
-      notes: ''
+      discount_reason: '',
+      // Installment fields
+      schedule_type: 'monthly',
+      installments_count: 3,
+      first_due_date: '',
+      // Notes
+      order_notes: ''
     }
   });
   const [loading, setLoading] = useState(false);
@@ -120,10 +130,16 @@ const Visits = ({ user, onLogout }) => {
         order_type: '',
         products: [],
         total_amount: 0,
-        discount_type: 'percentage',
+        payment_status: 'unpaid',
+        payment_method: '',
+        amount_paid: 0,
+        discount_type: '',
         discount_value: 0,
-        payment_method: 'cash',
-        notes: ''
+        discount_reason: '',
+        schedule_type: 'monthly',
+        installments_count: 3,
+        first_due_date: '',
+        order_notes: ''
       }
     });
     setEditingVisit(null);
@@ -150,10 +166,16 @@ const Visits = ({ user, onLogout }) => {
         order_type: '',
         products: [],
         total_amount: 0,
-        discount_type: 'percentage',
+        payment_status: 'unpaid',
+        payment_method: '',
+        amount_paid: 0,
+        discount_type: '',
         discount_value: 0,
-        payment_method: 'cash',
-        notes: ''
+        discount_reason: '',
+        schedule_type: 'monthly',
+        installments_count: 3,
+        first_due_date: '',
+        order_notes: ''
       }
     });
     setShowDialog(true);
