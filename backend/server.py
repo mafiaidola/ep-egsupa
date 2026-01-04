@@ -1851,6 +1851,37 @@ async def restore_user(
     
     return {"message": "User restored successfully"}
 
+@api_router.get("/users/autocomplete")
+async def autocomplete_users(
+    q: str = "",
+    current_user: dict = Depends(get_current_user)
+):
+    """Search users for autocomplete - searches by username, full_name, first name, or last name."""
+    if len(q) < 2:
+        return []
+    
+    # Build search query - case-insensitive regex search
+    search_regex = {"$regex": q, "$options": "i"}
+    
+    # Search in multiple fields: username, full_name, or any part of full_name
+    query = {
+        "$and": [
+            {"$or": [{"is_deleted": {"$ne": True}}, {"is_deleted": {"$exists": False}}]},
+            {"is_active": True},
+            {"$or": [
+                {"username": search_regex},
+                {"full_name": search_regex}
+            ]}
+        ]
+    }
+    
+    users = await db.users.find(
+        query,
+        {"_id": 0, "id": 1, "username": 1, "full_name": 1, "role": 1}
+    ).limit(10).to_list(10)
+    
+    return users
+
 @api_router.get("/users/export-csv")
 async def export_users_csv(
     current_user: dict = Depends(require_role([UserRole.SUPER_ADMIN]))
