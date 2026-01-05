@@ -423,6 +423,62 @@ const Plans = ({ user, onLogout }) => {
         );
     };
 
+    // Render Weekly Summary Card
+    const renderWeeklySummary = () => {
+        const weekStart = startOfWeek(currentWeek, { weekStartsOn: 0 });
+        const weekEnd = endOfWeek(currentWeek, { weekStartsOn: 0 });
+
+        const weekVisits = allPlannedVisits.filter(v => {
+            const d = new Date(v.scheduled_date);
+            return d >= weekStart && d <= weekEnd;
+        });
+
+        const completedCount = weekVisits.filter(v => v.is_completed).length;
+        const totalCount = weekVisits.length;
+        const completionRate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+        const highPriorityCount = weekVisits.filter(v => v.priority === 'high').length;
+        const pendingCount = weekVisits.filter(v => !v.is_completed).length;
+
+        return (
+            <Card className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-slate-900">📊 ملخص الأسبوع {getWeek(currentWeek)}</h3>
+                    <span className="text-sm text-slate-500">
+                        {format(weekStart, 'd/M')} - {format(weekEnd, 'd/M/yyyy')}
+                    </span>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="bg-white rounded-lg p-3 text-center shadow-sm">
+                        <div className="text-2xl font-bold text-blue-600">{totalCount}</div>
+                        <div className="text-xs text-slate-500">إجمالي الزيارات</div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 text-center shadow-sm">
+                        <div className="text-2xl font-bold text-green-600">{completedCount}</div>
+                        <div className="text-xs text-slate-500">مكتملة</div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 text-center shadow-sm">
+                        <div className="text-2xl font-bold text-red-600">{highPriorityCount}</div>
+                        <div className="text-xs text-slate-500">أولوية عالية</div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 text-center shadow-sm">
+                        <div className={`text-2xl font-bold ${completionRate >= 80 ? 'text-green-600' : completionRate >= 50 ? 'text-yellow-600' : 'text-red-600'}`}>
+                            {completionRate}%
+                        </div>
+                        <div className="text-xs text-slate-500">نسبة الإنجاز</div>
+                    </div>
+                </div>
+
+                {pendingCount > 0 && (
+                    <div className="mt-3 text-sm text-slate-600 bg-yellow-50 p-2 rounded-lg">
+                        ⏳ لديك <span className="font-bold">{pendingCount}</span> زيارات متبقية هذا الأسبوع
+                    </div>
+                )}
+            </Card>
+        );
+    };
+
     // Render plan card
     const renderPlanCard = (plan) => (
         <Card key={plan.id} className="overflow-hidden hover:shadow-lg transition-shadow">
@@ -759,7 +815,11 @@ const Plans = ({ user, onLogout }) => {
 
                 {/* Main Content */}
                 {viewMode === 'calendar' ? (
-                    renderCalendar()
+                    <>
+                        {renderCalendar()}
+                        {/* Weekly Summary Card */}
+                        {renderWeeklySummary()}
+                    </>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {plans.length === 0 ? (
