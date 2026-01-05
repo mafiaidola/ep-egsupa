@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../utils/api';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isToday, isSameDay, addMonths, subMonths } from 'date-fns';
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, isToday, isSameDay, addWeeks, subWeeks, getWeek, getYear, startOfMonth, endOfMonth, isSameMonth, addMonths, subMonths } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -26,7 +26,8 @@ const Plans = ({ user, onLogout }) => {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(false);
 
-    // Current month for calendar
+    // Current week and month for calendar
+    const [currentWeek, setCurrentWeek] = useState(new Date());
     const [currentMonth, setCurrentMonth] = useState(new Date());
 
     // View mode: 'list' or 'calendar'
@@ -40,12 +41,11 @@ const Plans = ({ user, onLogout }) => {
 
     // Form data for new plan
     const [formData, setFormData] = useState({
-        month: new Date().getMonth() + 1,
-        year: new Date().getFullYear(),
+        week_number: getWeek(new Date()),
+        year: getYear(new Date()),
         planned_visits: [],
-        recurring_visits: [],
-        new_clinics: [],
-        notes: ''
+        notes: '',
+        weekly_goal: 10 // default target visits per week
     });
 
     // Approval form
@@ -136,12 +136,11 @@ const Plans = ({ user, onLogout }) => {
 
     const resetForm = () => {
         setFormData({
-            month: currentMonth.getMonth() + 1,
-            year: currentMonth.getFullYear(),
+            week_number: getWeek(currentWeek),
+            year: getYear(currentWeek),
             planned_visits: [],
-            recurring_visits: [],
-            new_clinics: [],
-            notes: ''
+            notes: '',
+            weekly_goal: 10
         });
     };
 
@@ -249,11 +248,11 @@ const Plans = ({ user, onLogout }) => {
         return labels[status] || status;
     };
 
-    // Calendar rendering
+    // Weekly Calendar rendering
     const renderCalendar = () => {
-        const monthStart = startOfMonth(currentMonth);
-        const monthEnd = endOfMonth(currentMonth);
-        const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
+        const weekStart = startOfWeek(currentWeek, { weekStartsOn: 0 }); // Sunday start
+        const weekEnd = endOfWeek(currentWeek, { weekStartsOn: 0 });
+        const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
         // Get all planned visits for display
         const allPlannedVisits = plans.flatMap(p =>
@@ -265,40 +264,44 @@ const Plans = ({ user, onLogout }) => {
             }))
         );
 
-        const weekDays = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+        const weekDaysAr = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+        const weekDaysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
         return (
             <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
-                {/* Calendar Header */}
+                {/* Week Header with Navigation */}
                 <div className="flex items-center justify-between p-4 border-b bg-gradient-to-r from-primary/5 to-transparent">
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentWeek(subWeeks(currentWeek, 1))}>
                         <ChevronRight className="h-5 w-5" />
                     </Button>
-                    <h2 className="text-xl font-bold text-slate-900">
-                        {format(currentMonth, 'MMMM yyyy', { locale: ar })}
-                    </h2>
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>
+                    <div className="text-center">
+                        <h2 className="text-xl font-bold text-slate-900">
+                            {t('plans') || 'الخطط'} - {t('thisWeek') || 'الأسبوع'} {getWeek(currentWeek)}
+                        </h2>
+                        <p className="text-sm text-slate-500">
+                            {format(weekStart, 'd MMM', { locale: ar })} - {format(weekEnd, 'd MMM yyyy', { locale: ar })}
+                        </p>
+                    </div>
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentWeek(addWeeks(currentWeek, 1))}>
                         <ChevronLeft className="h-5 w-5" />
                     </Button>
                 </div>
 
                 {/* Week Days Header */}
                 <div className="grid grid-cols-7 border-b">
-                    {weekDays.map(day => (
-                        <div key={day} className="p-2 text-center text-sm font-medium text-slate-600 bg-slate-50">
-                            {day}
+                    {days.map((day, idx) => (
+                        <div key={idx} className={`p-2 text-center border-r last:border-r-0 ${isToday(day) ? 'bg-primary/10' : 'bg-slate-50'}`}>
+                            <div className="text-xs font-medium text-slate-500">{weekDaysAr[idx]}</div>
+                            <div className={`text-lg font-bold ${isToday(day) ? 'text-primary' : 'text-slate-700'}`}>
+                                {format(day, 'd')}
+                            </div>
                         </div>
                     ))}
                 </div>
 
-                {/* Calendar Days */}
-                <div className="grid grid-cols-7">
-                    {/* Empty cells for days before month start */}
-                    {Array(monthStart.getDay()).fill(null).map((_, i) => (
-                        <div key={`empty-${i}`} className="p-2 min-h-[100px] bg-slate-50/50" />
-                    ))}
-
-                    {days.map(day => {
+                {/* Week Days Content */}
+                <div className="grid grid-cols-7 min-h-[300px]">
+                    {days.map((day, idx) => {
                         const dayVisits = allPlannedVisits.filter(v => {
                             const visitDate = new Date(v.scheduled_date);
                             return isSameDay(visitDate, day);
@@ -306,38 +309,48 @@ const Plans = ({ user, onLogout }) => {
 
                         return (
                             <div
-                                key={day.toISOString()}
-                                className={`p-2 min-h-[100px] border-r border-b transition-colors ${isToday(day) ? 'bg-primary/5' : 'hover:bg-slate-50'
-                                    }`}
+                                key={idx}
+                                className={`p-2 border-r last:border-r-0 ${isToday(day) ? 'bg-primary/5' : 'hover:bg-slate-50'}`}
                             >
-                                <div className={`text-sm font-medium mb-1 ${isToday(day) ? 'text-primary' : 'text-slate-700'
-                                    }`}>
-                                    {format(day, 'd')}
-                                </div>
-
                                 {/* Visit indicators */}
                                 <div className="space-y-1">
-                                    {dayVisits.slice(0, 3).map((visit, idx) => (
+                                    {dayVisits.map((visit, vidx) => (
                                         <div
-                                            key={idx}
-                                            className={`text-xs p-1 rounded truncate cursor-pointer ${visit.is_completed
-                                                ? 'bg-green-100 text-green-700'
-                                                : 'bg-blue-100 text-blue-700'
+                                            key={vidx}
+                                            className={`text-xs p-1.5 rounded truncate cursor-pointer ${visit.is_completed
+                                                ? 'bg-green-100 text-green-700 border-l-2 border-green-500'
+                                                : 'bg-blue-100 text-blue-700 border-l-2 border-blue-500'
                                                 }`}
                                             title={visit.clinic_name || 'عيادة'}
                                         >
-                                            {visit.clinic_name || 'زيارة'}
+                                            <div className="font-medium">{visit.clinic_name || 'زيارة'}</div>
+                                            {visit.visit_reason && (
+                                                <div className="text-[10px] opacity-70">{visit.visit_reason}</div>
+                                            )}
                                         </div>
                                     ))}
-                                    {dayVisits.length > 3 && (
-                                        <div className="text-xs text-slate-500 text-center">
-                                            +{dayVisits.length - 3} أخرى
-                                        </div>
+                                    {dayVisits.length === 0 && (
+                                        <div className="text-xs text-slate-300 text-center py-4">-</div>
                                     )}
                                 </div>
                             </div>
                         );
                     })}
+                </div>
+
+                {/* Week Stats Footer */}
+                <div className="p-3 border-t bg-slate-50 flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-4">
+                        <span className="text-slate-600">
+                            📅 {allPlannedVisits.filter(v => {
+                                const d = new Date(v.scheduled_date);
+                                return d >= weekStart && d <= weekEnd;
+                            }).length} {t('visits') || 'زيارات'} هذا الأسبوع
+                        </span>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => setCurrentWeek(new Date())}>
+                        {t('today') || 'اليوم'}
+                    </Button>
                 </div>
             </div>
         );
@@ -463,20 +476,20 @@ const Plans = ({ user, onLogout }) => {
                                     </DialogHeader>
 
                                     <div className="space-y-6">
-                                        {/* Month/Year */}
-                                        <div className="grid grid-cols-2 gap-4">
+                                        {/* Week Selection */}
+                                        <div className="grid grid-cols-3 gap-4">
                                             <div>
-                                                <Label>الشهر</Label>
+                                                <Label>الأسبوع</Label>
                                                 <Select
-                                                    value={formData.month.toString()}
-                                                    onValueChange={(v) => setFormData({ ...formData, month: parseInt(v) })}
+                                                    value={formData.week_number?.toString() || '1'}
+                                                    onValueChange={(v) => setFormData({ ...formData, week_number: parseInt(v) })}
                                                 >
                                                     <SelectTrigger>
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
-                                                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => (
-                                                            <SelectItem key={m} value={m.toString()}>شهر {m}</SelectItem>
+                                                        {Array.from({ length: 52 }, (_, i) => i + 1).map(w => (
+                                                            <SelectItem key={w} value={w.toString()}>أسبوع {w}</SelectItem>
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
@@ -484,7 +497,7 @@ const Plans = ({ user, onLogout }) => {
                                             <div>
                                                 <Label>السنة</Label>
                                                 <Select
-                                                    value={formData.year.toString()}
+                                                    value={formData.year?.toString() || '2026'}
                                                     onValueChange={(v) => setFormData({ ...formData, year: parseInt(v) })}
                                                 >
                                                     <SelectTrigger>
@@ -496,6 +509,17 @@ const Plans = ({ user, onLogout }) => {
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
+                                            </div>
+                                            <div>
+                                                <Label>🎯 هدف الأسبوع</Label>
+                                                <Input
+                                                    type="number"
+                                                    min="1"
+                                                    max="50"
+                                                    value={formData.weekly_goal || 10}
+                                                    onChange={(e) => setFormData({ ...formData, weekly_goal: parseInt(e.target.value) || 10 })}
+                                                    placeholder="عدد الزيارات المستهدف"
+                                                />
                                             </div>
                                         </div>
 
