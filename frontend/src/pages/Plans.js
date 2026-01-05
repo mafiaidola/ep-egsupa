@@ -168,6 +168,41 @@ const Plans = ({ user, onLogout }) => {
         });
     };
 
+    // Conflict Detection Function
+    const detectConflicts = (visits) => {
+        const conflicts = [];
+        for (let i = 0; i < visits.length; i++) {
+            for (let j = i + 1; j < visits.length; j++) {
+                const v1 = visits[i];
+                const v2 = visits[j];
+                // Check if same date and same clinic
+                if (v1.scheduled_date && v2.scheduled_date && v1.clinic_id && v2.clinic_id) {
+                    const d1 = v1.scheduled_date.split('T')[0];
+                    const d2 = v2.scheduled_date.split('T')[0];
+                    if (d1 === d2 && v1.clinic_id === v2.clinic_id) {
+                        conflicts.push({
+                            type: 'same_clinic_same_day',
+                            visits: [i + 1, j + 1],
+                            clinic: clinics.find(c => c.id === v1.clinic_id)?.name || 'عيادة',
+                            date: d1
+                        });
+                    } else if (d1 === d2) {
+                        // Multiple visits same day (different clinic) - just info
+                        conflicts.push({
+                            type: 'multiple_same_day',
+                            visits: [i + 1, j + 1],
+                            date: d1
+                        });
+                    }
+                }
+            }
+        }
+        return conflicts;
+    };
+
+    // Get conflicts for current form
+    const formConflicts = detectConflicts(formData.planned_visits);
+
     const addRecurringVisit = () => {
         setFormData({
             ...formData,
@@ -652,6 +687,23 @@ const Plans = ({ user, onLogout }) => {
                                                 </div>
                                             ))}
                                         </div>
+
+                                        {/* Conflict Alerts */}
+                                        {formConflicts.length > 0 && (
+                                            <div className="space-y-2">
+                                                <Label className="text-base font-semibold text-orange-600">⚠️ تنبيهات التضارب</Label>
+                                                {formConflicts.filter(c => c.type === 'same_clinic_same_day').map((conflict, idx) => (
+                                                    <div key={`conflict-error-${idx}`} className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                                                        <span className="font-bold">❌ تضارب:</span> الزيارات {conflict.visits.join(' و ')} لنفس العيادة ({conflict.clinic}) في نفس اليوم ({conflict.date})
+                                                    </div>
+                                                ))}
+                                                {formConflicts.filter(c => c.type === 'multiple_same_day').map((conflict, idx) => (
+                                                    <div key={`conflict-warn-${idx}`} className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-700">
+                                                        <span className="font-bold">⚠️ تنبيه:</span> زيارات متعددة في نفس اليوم ({conflict.date}) - تأكد من جدولة الوقت بشكل مناسب
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
 
                                         {/* Notes */}
                                         <div>
