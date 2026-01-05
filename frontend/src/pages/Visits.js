@@ -185,13 +185,32 @@ const Visits = ({ user, onLogout }) => {
   const addOrderProduct = () => {
     const currentProducts = formData.embedded_order?.products || [];
     const newProducts = [...currentProducts, { product_id: '', quantity: 1, price: 0 }];
-    setFormData(prev => ({
-      ...prev,
-      embedded_order: {
-        ...prev.embedded_order,
-        products: newProducts
-      }
-    }));
+    setFormData(prev => {
+      const currentEmbeddedOrder = prev.embedded_order || {
+        enabled: true,
+        order_type: 'sale',
+        products: [],
+        total_amount: 0,
+        payment_status: 'unpaid',
+        payment_method: '',
+        amount_paid: 0,
+        discount_type: '',
+        discount_value: 0,
+        discount_reason: '',
+        schedule_type: 'monthly',
+        installments_count: 3,
+        first_due_date: '',
+        order_notes: ''
+      };
+      return {
+        ...prev,
+        embedded_order: {
+          ...currentEmbeddedOrder,
+          enabled: true,
+          products: newProducts
+        }
+      };
+    });
   };
 
   const removeOrderProduct = (index) => {
