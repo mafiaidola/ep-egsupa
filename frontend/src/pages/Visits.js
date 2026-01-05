@@ -779,9 +779,9 @@ const Visits = ({ user, onLogout }) => {
                                 <SelectValue placeholder="اختر المنتج..." />
                               </SelectTrigger>
                               <SelectContent>
-                                {products.map((product) => (
+                                {(products || []).filter(p => p && p.id).map((product) => (
                                   <SelectItem key={product.id} value={product.id}>
-                                    {product.name} - {product.price} ج.م
+                                    {product.name || 'منتج'} - {product.price || 0} ج.م
                                   </SelectItem>
                                 ))}
                               </SelectContent>
