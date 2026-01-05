@@ -240,27 +240,69 @@ const Visits = ({ user, onLogout }) => {
   };
 
   const updateEmbeddedOrder = (field, value) => {
-    setFormData({
-      ...formData,
-      embedded_order: {
-        ...formData.embedded_order,
-        [field]: value
-      }
+    setFormData(prev => {
+      const currentEmbeddedOrder = prev.embedded_order || {
+        enabled: true,
+        products: [],
+        total_amount: 0,
+        payment_status: 'unpaid',
+        payment_method: '',
+        amount_paid: 0,
+        discount_type: '',
+        discount_value: 0,
+        discount_reason: '',
+        schedule_type: 'monthly',
+        installments_count: 3,
+        first_due_date: '',
+        order_notes: ''
+      };
+      return {
+        ...prev,
+        embedded_order: {
+          ...currentEmbeddedOrder,
+          [field]: value
+        }
+      };
     });
   };
 
   const calculateOrderTotal = (orderProducts) => {
-    const subtotal = orderProducts.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const prods = orderProducts || [];
+    const subtotal = prods.reduce((sum, item) => sum + ((item.price || 0) * (item.quantity || 0)), 0);
     let total = subtotal;
 
-    const discount = formData.embedded_order.discount_value || 0;
-    if (formData.embedded_order.discount_type === 'percentage') {
+    const discount = formData.embedded_order?.discount_value || 0;
+    if (formData.embedded_order?.discount_type === 'percentage') {
       total = subtotal - (subtotal * discount / 100);
-    } else {
+    } else if (discount > 0) {
       total = subtotal - discount;
     }
 
-    updateEmbeddedOrder('total_amount', Math.max(0, total));
+    // Use functional update to avoid stale state
+    setFormData(prev => {
+      const currentEmbeddedOrder = prev.embedded_order || {
+        enabled: true,
+        products: prods,
+        total_amount: 0,
+        payment_status: 'unpaid',
+        payment_method: '',
+        amount_paid: 0,
+        discount_type: '',
+        discount_value: 0,
+        discount_reason: '',
+        schedule_type: 'monthly',
+        installments_count: 3,
+        first_due_date: '',
+        order_notes: ''
+      };
+      return {
+        ...prev,
+        embedded_order: {
+          ...currentEmbeddedOrder,
+          total_amount: Math.max(0, total)
+        }
+      };
+    });
   };
 
   // Attendees Autocomplete Helpers
