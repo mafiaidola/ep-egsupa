@@ -77,7 +77,7 @@ const MedicalRepDashboard = ({ user, onLogout }) => {
 
   return (
     <Layout user={user} onLogout={onLogout}>
-      <div className="p-4 lg:p-8 space-y-6 pb-24">
+      <div className="p-4 lg:p-6 space-y-4 pb-24">
         <div>
           <h1 className="text-3xl lg:text-4xl font-bold text-slate-900">Field Dashboard</h1>
           <p className="text-slate-600 mt-1">Welcome back, {user?.full_name}!</p>

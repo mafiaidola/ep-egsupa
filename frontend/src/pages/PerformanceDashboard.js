@@ -56,7 +56,7 @@ const PerformanceDashboard = ({ user, onLogout }) => {
 
     return (
         <Layout user={user} onLogout={onLogout}>
-            <div className="p-4 lg:p-8 space-y-6">
+            <div className="p-4 lg:p-6 space-y-4">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
@@ -157,7 +157,7 @@ const PerformanceDashboard = ({ user, onLogout }) => {
 
                 {/* Distance Report */}
                 {distanceReport && distanceReport.reports?.length > 0 && (
-                    <Card className="p-6">
+                    <Card className="p-4">
                         <div className="flex items-center gap-3 mb-4">
                             <Navigation className="h-6 w-6 text-teal-600" />
                             <h2 className="text-xl font-bold">المسافات المقطوعة اليوم</h2>
@@ -179,7 +179,7 @@ const PerformanceDashboard = ({ user, onLogout }) => {
                 )}
 
                 {/* Rep Performance Table */}
-                <Card className="p-6">
+                <Card className="p-4">
                     <div className="flex items-center gap-3 mb-4">
                         <BarChart3 className="h-6 w-6 text-indigo-600" />
                         <h2 className="text-xl font-bold">أداء المناديب</h2>

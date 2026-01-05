@@ -30,7 +30,7 @@ const ManagerDashboard = ({ user, onLogout }) => {
 
   return (
     <Layout user={user} onLogout={onLogout}>
-      <div className="p-4 lg:p-8 space-y-6">
+      <div className="p-4 lg:p-6 space-y-4">
         <div>
           <h1 className="text-3xl lg:text-4xl font-bold text-slate-900">Manager Dashboard</h1>
           <p className="text-slate-600 mt-1">Overview of your team's performance</p>
@@ -119,7 +119,7 @@ const ManagerDashboard = ({ user, onLogout }) => {
         </div>
 
         {/* Quick Actions */}
-        <Card className="p-6 border border-slate-200 rounded-xl shadow-sm">
+        <Card className="p-4 border border-slate-200 rounded-xl shadow-sm">
           <h2 className="text-xl font-semibold text-slate-900 mb-4">Quick Actions</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <a

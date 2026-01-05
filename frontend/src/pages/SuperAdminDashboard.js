@@ -354,7 +354,7 @@ const SuperAdminDashboard = ({ user, onLogout }) => {
 
   return (
     <Layout user={user} onLogout={onLogout}>
-      <div className="p-4 lg:p-8 space-y-6">
+      <div className="p-4 lg:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl lg:text-4xl font-bold text-slate-900">{t('adminDashboard')}</h1>
@@ -441,49 +441,46 @@ const SuperAdminDashboard = ({ user, onLogout }) => {
           </Card>
         </div>
 
-        {/* Financial Metrics Card */}
-        <Card className="p-6 border border-slate-200 rounded-xl shadow-sm bg-gradient-to-r from-emerald-50 via-white to-blue-50">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Financial Metrics Card - Compact */}
+        <Card className="p-4 border border-slate-200 rounded-xl shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Total Revenue */}
-            <div className="flex items-center justify-between p-4 bg-emerald-50 rounded-xl">
+            <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg">
               <div>
-                <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">{t('totalRevenue')}</p>
-                <p className="text-2xl lg:text-3xl font-bold text-emerald-700 mt-2">{formatCurrency(accountingStats.totalRevenue)}</p>
-                <p className="text-xs text-emerald-600 mt-1">إجمالي الإيرادات</p>
+                <p className="text-xs font-medium text-slate-600 uppercase tracking-wider">{t('totalRevenue')}</p>
+                <p className="text-xl font-bold text-emerald-700 mt-1">{formatCurrency(accountingStats.totalRevenue)}</p>
               </div>
-              <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
-                <DollarSign className="h-6 w-6 text-emerald-600" />
+              <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center" aria-label="Revenue">
+                <DollarSign className="h-5 w-5 text-emerald-600" />
               </div>
             </div>
 
-            {/* Total Debts (Outstanding) */}
-            <div className="flex items-center justify-between p-4 bg-red-50 rounded-xl">
+            {/* Total Debts */}
+            <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
               <div>
-                <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">إجمالي الديون</p>
-                <p className="text-2xl lg:text-3xl font-bold text-red-600 mt-2">{formatCurrency(accountingStats.totalDebts)}</p>
-                <p className="text-xs text-red-500 mt-1">المبالغ المستحقة</p>
+                <p className="text-xs font-medium text-slate-600 uppercase tracking-wider">{t('debts') || 'إجمالي الديون'}</p>
+                <p className="text-xl font-bold text-red-600 mt-1">{formatCurrency(accountingStats.totalDebts)}</p>
               </div>
-              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                <TrendingUp className="h-6 w-6 text-red-500" />
+              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center" aria-label="Debts">
+                <TrendingUp className="h-5 w-5 text-red-500" />
               </div>
             </div>
 
             {/* Total Collections */}
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl">
+            <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
               <div>
-                <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">إجمالي التحصيلات</p>
-                <p className="text-2xl lg:text-3xl font-bold text-blue-600 mt-2">{formatCurrency(accountingStats.totalCollections)}</p>
-                <p className="text-xs text-blue-500 mt-1">المدفوعات المستلمة</p>
+                <p className="text-xs font-medium text-slate-600 uppercase tracking-wider">{t('collections') || 'التحصيلات'}</p>
+                <p className="text-xl font-bold text-blue-600 mt-1">{formatCurrency(accountingStats.totalCollections)}</p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <Receipt className="h-6 w-6 text-blue-500" />
+              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center" aria-label="Collections">
+                <Receipt className="h-5 w-5 text-blue-500" />
               </div>
             </div>
           </div>
         </Card>
 
         {/* Charts and Top Performers */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Weekly Trends Chart */}
           <Card className="lg:col-span-2 p-6 border border-slate-200 rounded-xl shadow-sm">
             <div className="flex items-center gap-2 mb-6">
@@ -552,7 +549,7 @@ const SuperAdminDashboard = ({ user, onLogout }) => {
         </div>
 
         {/* Bar Chart and Recent Activities */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Bar Chart */}
           <Card className="p-6 border border-slate-200 rounded-xl shadow-sm">
             <div className="flex items-center gap-2 mb-6">

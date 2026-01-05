@@ -22,57 +22,57 @@ const GMDashboard = ({ user, onLogout }) => {
 
   return (
     <Layout user={user} onLogout={onLogout}>
-      <div className="p-8 space-y-8">
+      <div className="p-4 lg:p-6 space-y-4">
         <div>
-          <h1 className="text-4xl font-bold text-slate-900">General Manager Dashboard</h1>
+          <h1 className="text-3xl font-bold text-slate-900">General Manager Dashboard</h1>
           <p className="text-slate-600 mt-1">Overview of company activities and performance</p>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="p-6 border border-slate-200 rounded-xl shadow-sm card-hover">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="p-4 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">Clinics</p>
-                <p className="text-3xl font-bold text-slate-900 mt-2">{stats.clinics}</p>
+                <p className="text-2xl font-bold text-slate-900 mt-2">{stats.clinics}</p>
               </div>
-              <div className="w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center">
-                <Building2 className="h-6 w-6 text-primary" />
+              <div className="w-10 h-10 bg-teal-50 rounded-full flex items-center justify-center">
+                <Building2 className="h-5 w-5 text-primary" />
               </div>
             </div>
           </Card>
 
-          <Card className="p-6 border border-slate-200 rounded-xl shadow-sm card-hover">
+          <Card className="p-4 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">Visits</p>
-                <p className="text-3xl font-bold text-slate-900 mt-2">{stats.visits}</p>
+                <p className="text-2xl font-bold text-slate-900 mt-2">{stats.visits}</p>
               </div>
-              <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center">
                 <MapPin className="h-6 w-6 text-blue-600" />
               </div>
             </div>
           </Card>
 
-          <Card className="p-6 border border-slate-200 rounded-xl shadow-sm card-hover">
+          <Card className="p-4 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">Orders</p>
-                <p className="text-3xl font-bold text-slate-900 mt-2">{stats.orders}</p>
+                <p className="text-2xl font-bold text-slate-900 mt-2">{stats.orders}</p>
               </div>
-              <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center">
                 <ShoppingCart className="h-6 w-6 text-green-600" />
               </div>
             </div>
           </Card>
 
-          <Card className="p-6 border border-slate-200 rounded-xl shadow-sm card-hover">
+          <Card className="p-4 border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600 uppercase tracking-wider">Expenses</p>
-                <p className="text-3xl font-bold text-slate-900 mt-2">{stats.expenses}</p>
+                <p className="text-2xl font-bold text-slate-900 mt-2">{stats.expenses}</p>
               </div>
-              <div className="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 bg-orange-50 rounded-full flex items-center justify-center">
                 <Receipt className="h-6 w-6 text-orange-600" />
               </div>
             </div>
@@ -80,8 +80,8 @@ const GMDashboard = ({ user, onLogout }) => {
         </div>
 
         {/* Quick Actions */}
-        <Card className="p-6 border border-slate-200 rounded-xl shadow-sm">
-          <h2 className="text-2xl font-semibold text-slate-900 mb-4">Quick Actions</h2>
+        <Card className="p-4 border border-slate-200 rounded-xl shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-900 mb-3">Quick Actions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <a
               href="/clinics"
