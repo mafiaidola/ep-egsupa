@@ -647,42 +647,31 @@ const Visits = ({ user, onLogout }) => {
                       </Select>
                     </div>
 
-                    {/* Reason & Result Grid */}
-                    <div className="grid grid-cols-2 gap-4">
+                    {/* Visit Reason/Result (Merged) */}
+                    <div>
                       <div>
-                        <Label htmlFor="visit_reason">Visit Reason *</Label>
+                        <Label htmlFor="visit_reason">{t('visitReason')} / {t('visitResult')} *</Label>
                         <Select
                           value={formData.visit_reason}
-                          onValueChange={(value) => setFormData({ ...formData, visit_reason: value })}
+                          onValueChange={(value) => setFormData({ ...formData, visit_reason: value, visit_result: value })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select reason" />
+                            <SelectValue placeholder={t('selectReason')} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="follow_up">Maint. / Follow Up</SelectItem>
-                            <SelectItem value="new_product">New Product Launch</SelectItem>
-                            <SelectItem value="product_demo">Product Demo</SelectItem>
-                            <SelectItem value="place_order">Place Order</SelectItem>
-                            <SelectItem value="issue">Issue Resolution</SelectItem>
-                            <SelectItem value="opening_clinic">Clinic Opening</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="visit_result">Visit Result *</Label>
-                        <Select
-                          value={formData.visit_result}
-                          onValueChange={(value) => setFormData({ ...formData, visit_result: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select result" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="successful">Successful</SelectItem>
-                            <SelectItem value="doctor_interested">Doctor Interested</SelectItem>
-                            <SelectItem value="needs_follow_up">Needs Follow Up</SelectItem>
-                            <SelectItem value="responsible_absent">Person Absent</SelectItem>
+                            {/* Positive Outcomes */}
+                            <SelectItem value="successful">✅ {t('successful')}</SelectItem>
+                            <SelectItem value="doctor_interested">🤔 {t('doctorInterested')}</SelectItem>
+                            {/* Follow-up Needed */}
+                            <SelectItem value="needs_follow_up">📞 {t('needsFollowUp')}</SelectItem>
+                            <SelectItem value="follow_up">🔄 {t('followUp')}</SelectItem>
+                            {/* Special Visit Types */}
+                            <SelectItem value="product_demo">🎁 {t('productDemo')}</SelectItem>
+                            <SelectItem value="place_order">🛒 {t('placeOrderReason')}</SelectItem>
+                            <SelectItem value="issue">🔧 {t('issueResolution')}</SelectItem>
+                            <SelectItem value="opening_clinic">🏥 {t('clinicOpening')}</SelectItem>
+                            {/* Negative Outcomes */}
+                            <SelectItem value="responsible_absent">❌ {t('personAbsent')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
