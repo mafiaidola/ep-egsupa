@@ -68,6 +68,16 @@ const Visits = ({ user, onLogout }) => {
   const [attendeesSearch, setAttendeesSearch] = useState('');
   const [showAttendeeSuggestions, setShowAttendeeSuggestions] = useState(false);
 
+  // Smart Filtering State
+  const [filters, setFilters] = useState({
+    dateFrom: '',
+    dateTo: '',
+    clinic_id: '',
+    visit_reason: '',
+    search: ''
+  });
+  const [showFilters, setShowFilters] = useState(false);
+
   useEffect(() => {
     fetchVisits();
     fetchClinics();
@@ -575,6 +585,50 @@ const Visits = ({ user, onLogout }) => {
     );
   };
 
+  // Smart Filter Logic
+  const filteredVisits = visits.filter(visit => {
+    // Date range filter
+    if (filters.dateFrom) {
+      const visitDate = new Date(visit.visit_date);
+      const fromDate = new Date(filters.dateFrom);
+      if (visitDate < fromDate) return false;
+    }
+    if (filters.dateTo) {
+      const visitDate = new Date(visit.visit_date);
+      const toDate = new Date(filters.dateTo);
+      toDate.setHours(23, 59, 59);
+      if (visitDate > toDate) return false;
+    }
+
+    // Clinic filter
+    if (filters.clinic_id && visit.clinic_id !== filters.clinic_id) return false;
+
+    // Visit reason filter
+    if (filters.visit_reason && visit.visit_reason !== filters.visit_reason) return false;
+
+    // Search filter (clinic name, notes)
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      const clinic = clinics.find(c => c.id === visit.clinic_id);
+      const clinicName = clinic?.name?.toLowerCase() || '';
+      const notes = (visit.notes || '').toLowerCase();
+      if (!clinicName.includes(searchLower) && !notes.includes(searchLower)) return false;
+    }
+
+    return true;
+  });
+
+  // Clear all filters
+  const clearFilters = () => {
+    setFilters({
+      dateFrom: '',
+      dateTo: '',
+      clinic_id: '',
+      visit_reason: '',
+      search: ''
+    });
+  };
+
   return (
     <Layout user={user} onLogout={onLogout}>
       <div className="p-4 lg:p-8 space-y-6">
@@ -609,6 +663,21 @@ const Visits = ({ user, onLogout }) => {
                 <AlignJustify className="h-4 w-4" />
               </button>
             </div>
+
+            {/* Smart Filter Toggle */}
+            <Button
+              variant={showFilters ? "default" : "outline"}
+              size="sm"
+              onClick={() => setShowFilters(!showFilters)}
+              className="relative"
+            >
+              <Search className="h-4 w-4 mr-2" />
+              {t('filters') || 'فلترة'}
+              {(filters.dateFrom || filters.dateTo || filters.clinic_id || filters.visit_reason || filters.search) && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full" />
+              )}
+            </Button>
+
 
             {user?.role !== 'manager' && (
               <Dialog open={showDialog} onOpenChange={handleDialogClose}>
@@ -1092,18 +1161,114 @@ const Visits = ({ user, onLogout }) => {
           </div>
         </div>
 
+        {/* Smart Filter Panel */}
+        {showFilters && (
+          <Card className="p-4 bg-gradient-to-r from-slate-50 to-white">
+            <div className="flex flex-wrap gap-4 items-end">
+              {/* Search */}
+              <div className="flex-1 min-w-[200px]">
+                <Label className="text-xs text-slate-500">{t('searchPlaceholder') || 'بحث'}</Label>
+                <Input
+                  type="text"
+                  placeholder={t('searchPlaceholder') || 'بحث بالعيادة أو الملاحظات...'}
+                  value={filters.search}
+                  onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                  className="mt-1"
+                />
+              </div>
+
+              {/* Date From */}
+              <div className="w-36">
+                <Label className="text-xs text-slate-500">من تاريخ</Label>
+                <Input
+                  type="date"
+                  value={filters.dateFrom}
+                  onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
+                  className="mt-1"
+                />
+              </div>
+
+              {/* Date To */}
+              <div className="w-36">
+                <Label className="text-xs text-slate-500">إلى تاريخ</Label>
+                <Input
+                  type="date"
+                  value={filters.dateTo}
+                  onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
+                  className="mt-1"
+                />
+              </div>
+
+              {/* Clinic Filter */}
+              <div className="w-48">
+                <Label className="text-xs text-slate-500">{t('clinic') || 'العيادة'}</Label>
+                <Select
+                  value={filters.clinic_id || 'all'}
+                  onValueChange={(v) => setFilters({ ...filters, clinic_id: v === 'all' ? '' : v })}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder={t('selectClinic') || 'كل العيادات'} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">كل العيادات</SelectItem>
+                    {clinics.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Reason Filter */}
+              <div className="w-48">
+                <Label className="text-xs text-slate-500">{t('visitReason') || 'السبب'}</Label>
+                <Select
+                  value={filters.visit_reason || 'all'}
+                  onValueChange={(v) => setFilters({ ...filters, visit_reason: v === 'all' ? '' : v })}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="كل الأسباب" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">كل الأسباب</SelectItem>
+                    <SelectItem value="successful">✅ ناجحة</SelectItem>
+                    <SelectItem value="doctor_interested">🤔 الطبيب مهتم</SelectItem>
+                    <SelectItem value="needs_follow_up">📞 تحتاج متابعة</SelectItem>
+                    <SelectItem value="follow_up">🔄 متابعة</SelectItem>
+                    <SelectItem value="product_demo">🎁 عرض منتج</SelectItem>
+                    <SelectItem value="place_order">🛒 طلب</SelectItem>
+                    <SelectItem value="issue">🔧 حل مشكلة</SelectItem>
+                    <SelectItem value="opening_clinic">🏥 افتتاح</SelectItem>
+                    <SelectItem value="responsible_absent">❌ غائب</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Clear Filters */}
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <X className="h-4 w-4 mr-1" />
+                مسح الفلاتر
+              </Button>
+            </div>
+
+            {/* Results Count */}
+            <div className="mt-3 text-sm text-slate-500">
+              عرض {filteredVisits.length} من أصل {visits.length} زيارة
+            </div>
+          </Card>
+        )}
+
         {/* Content Area Rendering based on ViewMode */}
         <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' : 'space-y-3'}>
-          {visits.length === 0 ? (
+          {filteredVisits.length === 0 ? (
             <div className="col-span-full py-12 text-center bg-white rounded-xl border border-dashed border-slate-300">
               <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <MapPin className="h-8 w-8 text-slate-300" />
               </div>
-              <h3 className="text-lg font-medium text-slate-900">{t('noVisitsRecorded')}</h3>
-              <p className="text-slate-500">{t('logFirstVisit')}</p>
+              <h3 className="text-lg font-medium text-slate-900">{filters.search || filters.clinic_id || filters.visit_reason ? 'لا توجد نتائج' : t('noVisitsRecorded')}</h3>
+              <p className="text-slate-500">{filters.search || filters.clinic_id || filters.visit_reason ? 'جرب تغيير الفلاتر' : t('logFirstVisit')}</p>
             </div>
           ) : (
-            visits.map(renderVisitCard)
+            filteredVisits.map(renderVisitCard)
           )}
         </div>
       </div>
