@@ -183,9 +183,8 @@ const Visits = ({ user, onLogout }) => {
 
   // Embedded Order Helpers
   const addOrderProduct = () => {
-    const currentProducts = formData.embedded_order?.products || [];
-    const newProducts = [...currentProducts, { product_id: '', quantity: 1, price: 0 }];
     setFormData(prev => {
+      // Use prev state for products, not external formData
       const currentEmbeddedOrder = prev.embedded_order || {
         enabled: true,
         order_type: 'sale',
@@ -202,12 +201,23 @@ const Visits = ({ user, onLogout }) => {
         first_due_date: '',
         order_notes: ''
       };
+
+      const currentProducts = currentEmbeddedOrder.products || [];
+
+      // Demo order limit check
+      if (prev.visit_reason === 'product_demo' && currentProducts.length >= 6) {
+        toast.error('طلبات العينات: بحد أقصى 6 منتجات');
+        return prev;
+      }
+
+      const newProduct = { product_id: '', quantity: 1, price: 0, product_name: '' };
+
       return {
         ...prev,
         embedded_order: {
           ...currentEmbeddedOrder,
           enabled: true,
-          products: newProducts
+          products: [...currentProducts, newProduct]
         }
       };
     });
