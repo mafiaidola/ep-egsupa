@@ -8,10 +8,11 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../components/ui/alert-dialog';
-import { Plus, MapPin, CheckCircle, Clock, Edit, Trash2, Star, LayoutGrid, List, AlignJustify, Eye, X, Package, ShoppingCart, Search } from 'lucide-react';
+import { Plus, MapPin, CheckCircle, Clock, Edit, Trash2, Star, LayoutGrid, List, AlignJustify, Eye, X, Package, ShoppingCart, Search, FileDown } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../utils/api';
 import { getHighAccuracyLocation } from '../utils/gps';
+import { exportVisitsToPDF } from '../utils/pdfExport';
 import { format } from 'date-fns';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -686,6 +687,23 @@ const Visits = ({ user, onLogout }) => {
               )}
             </Button>
 
+            {/* PDF Export Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                try {
+                  exportVisitsToPDF(filteredVisits, t('visitsReference') || 'تقرير الزيارات');
+                  toast.success(t('exportSuccess') || 'تم تصدير التقرير بنجاح');
+                } catch (error) {
+                  toast.error(t('exportFailed') || 'فشل تصدير التقرير');
+                }
+              }}
+              disabled={filteredVisits.length === 0}
+            >
+              <FileDown className="h-4 w-4 mr-2" />
+              PDF
+            </Button>
 
             {user?.role !== 'manager' && (
               <Dialog open={showDialog} onOpenChange={handleDialogClose}>
