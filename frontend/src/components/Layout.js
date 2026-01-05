@@ -24,6 +24,7 @@ import { useSiteSettings } from '../contexts/SiteSettingsContext';
 import api from '../utils/api';
 import NotificationBell from './NotificationBell';
 import GlobalSearchBar from './GlobalSearchBar';
+import ProductivityIndicator from './ProductivityIndicator';
 
 const Layout = ({ children, user, onLogout }) => {
   const { t } = useLanguage();
@@ -113,6 +114,9 @@ const Layout = ({ children, user, onLogout }) => {
             <span className="text-sm text-slate-500">Welcome,</span>
             <span className="text-sm font-medium text-slate-900">{user?.full_name}</span>
           </div>
+
+          {/* Productivity Indicator for Medical Reps */}
+          <ProductivityIndicator user={user} />
 
           {/* Search, Language, Notifications - Always visible */}
           <div className="flex items-center gap-3">

@@ -491,8 +491,16 @@ const Visits = ({ user, onLogout }) => {
                 <span>{format(new Date(visit.visit_date), 'PPp')}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Star className="h-4 w-4 opacity-70 text-yellow-500" />
-                <span>Result: {visit.visit_result?.replace('_', ' ') || 'N/A'}</span>
+                {/* Star Rating Display */}
+                <div className="flex items-center">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className={`h-4 w-4 ${star <= (visit.visit_rating || 0) ? 'text-yellow-400 fill-yellow-400' : 'text-slate-300'}`}
+                    />
+                  ))}
+                </div>
+                <span className="text-slate-500">{visit.visit_result?.replace('_', ' ') || 'N/A'}</span>
               </div>
             </div>
 
