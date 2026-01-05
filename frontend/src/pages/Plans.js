@@ -338,19 +338,51 @@ const Plans = ({ user, onLogout }) => {
                     })}
                 </div>
 
-                {/* Week Stats Footer */}
-                <div className="p-3 border-t bg-slate-50 flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-4">
-                        <span className="text-slate-600">
-                            📅 {allPlannedVisits.filter(v => {
-                                const d = new Date(v.scheduled_date);
-                                return d >= weekStart && d <= weekEnd;
-                            }).length} {t('visits') || 'زيارات'} هذا الأسبوع
-                        </span>
+                {/* Week Stats Footer with Live Progress */}
+                <div className="p-3 border-t bg-slate-50 space-y-2">
+                    {/* Live Progress Bar */}
+                    {(() => {
+                        const weekVisits = allPlannedVisits.filter(v => {
+                            const d = new Date(v.scheduled_date);
+                            return d >= weekStart && d <= weekEnd;
+                        });
+                        const completedCount = weekVisits.filter(v => v.is_completed).length;
+                        const totalCount = weekVisits.length;
+                        const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+                        const progressColor = progressPercent >= 80 ? 'bg-green-500' : progressPercent >= 50 ? 'bg-yellow-500' : 'bg-red-500';
+
+                        return (
+                            <div className="flex items-center gap-3">
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-center text-xs text-slate-600 mb-1">
+                                        <span>📊 {t('progress') || 'الإنجاز'}</span>
+                                        <span className="font-bold">{completedCount}/{totalCount} ({progressPercent}%)</span>
+                                    </div>
+                                    <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                        <div
+                                            className={`h-full ${progressColor} transition-all duration-500`}
+                                            style={{ width: `${progressPercent}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })()}
+
+                    {/* Stats Row */}
+                    <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-4">
+                            <span className="text-slate-600">
+                                📅 {allPlannedVisits.filter(v => {
+                                    const d = new Date(v.scheduled_date);
+                                    return d >= weekStart && d <= weekEnd;
+                                }).length} {t('visits') || 'زيارات'} هذا الأسبوع
+                            </span>
+                        </div>
+                        <Button variant="ghost" size="sm" onClick={() => setCurrentWeek(new Date())}>
+                            {t('today') || 'اليوم'}
+                        </Button>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={() => setCurrentWeek(new Date())}>
-                        {t('today') || 'اليوم'}
-                    </Button>
                 </div>
             </div>
         );
@@ -572,7 +604,7 @@ const Plans = ({ user, onLogout }) => {
                                                             onChange={(e) => updatePlannedVisit(idx, 'scheduled_date', e.target.value)}
                                                         />
                                                     </div>
-                                                    <div className="grid grid-cols-2 gap-2">
+                                                    <div className="grid grid-cols-3 gap-2">
                                                         <Select
                                                             value={visit.visit_reason}
                                                             onValueChange={(v) => updatePlannedVisit(idx, 'visit_reason', v)}
@@ -600,6 +632,20 @@ const Plans = ({ user, onLogout }) => {
                                                                 <SelectItem value="demo">عينات</SelectItem>
                                                                 <SelectItem value="order">طلب</SelectItem>
                                                                 <SelectItem value="new_clinic">عيادة جديدة</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                        {/* Priority Select */}
+                                                        <Select
+                                                            value={visit.priority || 'medium'}
+                                                            onValueChange={(v) => updatePlannedVisit(idx, 'priority', v)}
+                                                        >
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="الأولوية" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectItem value="high">🔴 عالية</SelectItem>
+                                                                <SelectItem value="medium">🟡 متوسطة</SelectItem>
+                                                                <SelectItem value="low">🟢 منخفضة</SelectItem>
                                                             </SelectContent>
                                                         </Select>
                                                     </div>
