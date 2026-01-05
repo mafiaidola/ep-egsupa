@@ -862,7 +862,7 @@ const Visits = ({ user, onLogout }) => {
                                     <div>
                                       <Label className="text-xs font-medium text-slate-600">طريقة الدفع</Label>
                                       <Select
-                                        value={formData.embedded_order?.payment_method || ''}
+                                        value={formData.embedded_order?.payment_method || 'none'}
                                         onValueChange={(v) => updateEmbeddedOrder('payment_method', v)}
                                       >
                                         <SelectTrigger className="bg-white h-9 text-sm">
@@ -946,20 +946,20 @@ const Visits = ({ user, onLogout }) => {
                                     <div>
                                       <Label className="text-[10px] text-slate-500">نوع الخصم</Label>
                                       <Select
-                                        value={formData.embedded_order?.discount_type || ''}
+                                        value={formData.embedded_order?.discount_type || 'none'}
                                         onValueChange={(v) => updateEmbeddedOrder('discount_type', v)}
                                       >
                                         <SelectTrigger className="bg-white h-8 text-xs">
                                           <SelectValue placeholder="بدون" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                          <SelectItem value="">بدون خصم</SelectItem>
+                                          <SelectItem value="none">بدون خصم</SelectItem>
                                           <SelectItem value="percentage">نسبة %</SelectItem>
                                           <SelectItem value="fixed">مبلغ ثابت</SelectItem>
                                         </SelectContent>
                                       </Select>
                                     </div>
-                                    {formData.embedded_order?.discount_type && (
+                                    {formData.embedded_order?.discount_type && formData.embedded_order?.discount_type !== 'none' && (
                                       <>
                                         <div>
                                           <Label className="text-[10px] text-slate-500">
