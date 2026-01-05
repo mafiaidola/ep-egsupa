@@ -769,46 +769,57 @@ const Visits = ({ user, onLogout }) => {
                           </p>
                         )}
 
-                        {(formData.embedded_order?.products || []).map((item, idx) => (
-                          <div key={idx} className="flex gap-2 mb-2 items-center bg-white/80 p-2 rounded-lg shadow-sm">
-                            <Select
-                              value={item.product_id || ''}
-                              onValueChange={(value) => updateOrderProduct(idx, 'product_id', value)}
-                            >
-                              <SelectTrigger className="flex-1 bg-white min-w-[140px]">
-                                <SelectValue placeholder="اختر المنتج..." />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {(products || []).filter(p => p && p.id).map((product) => (
-                                  <SelectItem key={product.id} value={product.id}>
-                                    {product.name || 'منتج'} - {product.price || 0} ج.م
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <Input
-                              type="number"
-                              min="1"
-                              max={formData.visit_reason === 'product_demo' ? 1 : 999}
-                              value={item.quantity}
-                              onChange={(e) => updateOrderProduct(idx, 'quantity', parseInt(e.target.value) || 1)}
-                              className="w-16 bg-white text-center"
-                              placeholder="كمية"
-                            />
-                            <span className="text-sm font-semibold min-w-[70px] text-right text-slate-700">
-                              {((item.price || 0) * (item.quantity || 0)).toFixed(0)} ج.م
-                            </span>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => removeOrderProduct(idx)}
-                              className="h-8 w-8 text-red-500 hover:bg-red-50 flex-shrink-0"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        ))}
+                        {/* Products List */}
+                        {(() => {
+                          try {
+                            const orderProducts = formData.embedded_order?.products || [];
+                            if (orderProducts.length === 0) return null;
+
+                            return orderProducts.map((item, idx) => (
+                              <div key={`product-${idx}`} className="flex gap-2 mb-2 items-center bg-white/80 p-2 rounded-lg shadow-sm">
+                                <Select
+                                  value={item.product_id && item.product_id !== '' ? item.product_id : undefined}
+                                  onValueChange={(value) => updateOrderProduct(idx, 'product_id', value)}
+                                >
+                                  <SelectTrigger className="flex-1 bg-white min-w-[140px]">
+                                    <SelectValue placeholder="اختر المنتج..." />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {(products || []).filter(p => p && p.id).map((product) => (
+                                      <SelectItem key={product.id} value={String(product.id)}>
+                                        {product.name || 'منتج'} - {product.price || 0} ج.م
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  max={formData.visit_reason === 'product_demo' ? 1 : 999}
+                                  value={item.quantity || 1}
+                                  onChange={(e) => updateOrderProduct(idx, 'quantity', parseInt(e.target.value) || 1)}
+                                  className="w-16 bg-white text-center"
+                                  placeholder="كمية"
+                                />
+                                <span className="text-sm font-semibold min-w-[70px] text-right text-slate-700">
+                                  {((item.price || 0) * (item.quantity || 1)).toFixed(0)} ج.م
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeOrderProduct(idx)}
+                                  className="h-8 w-8 text-red-500 hover:bg-red-50 flex-shrink-0"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ));
+                          } catch (error) {
+                            console.error('Error rendering products:', error);
+                            return <p className="text-red-500 text-sm">خطأ في عرض المنتجات</p>;
+                          }
+                        })()}
 
                         {/* Order Details - Only show when products exist */}
                         {(formData.embedded_order?.products?.length || 0) > 0 && (
